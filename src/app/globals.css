@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+/* Star Crossed — a living painted night sky. See docs/DESIGN.md. */
+
+@theme {
+  --color-night: #0e1220;
+  --color-card: #151a2c;
+  --color-well: #10142a;
+  --color-hair: rgb(243 237 226 / 0.08);
+  --color-hair-strong: rgb(243 237 226 / 0.16);
+
+  --color-ink: #f3ede2;
+  --color-muted: #9aa1b8;
+
+  --color-gold: #e8be6f;
+  --color-gold-soft: #efcb86;
+  --color-peri: #8da4f7;
+
+  /* Twilight glass */
+  --color-glass: rgb(8 18 34 / 0.75);
+  --color-glass-line: rgb(255 255 255 / 0.15);
+  --color-starlight: #f9f6ee;
+  --color-mist: #b9cbe0;
+  --color-horizon: #f4c96b;
+  --color-coral: #e57373;
+
+  --font-display: var(--font-instrument-serif), Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  /* Darkest scrim tone, for overscroll and the first paint before the painting loads. */
+  background-color: #060d1a;
+  scrollbar-color: var(--color-hair-strong) var(--color-night);
+  scrollbar-width: thin;
+}
+
+/* No body background: html carries the sky color, and a body background would
+   paint over the fixed starfield behind it. */
+body {
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background-color: var(--color-gold);
+  color: var(--color-night);
+}
+
+input,
+textarea {
+  caret-color: var(--color-gold);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-peri);
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Component classes live in a layer so Tailwind utilities can override them. */
+@layer components {
+/* ---------- Surfaces ---------- */
+/* Frosted sapphire glass: the sky and horizon glow show softly through. */
+.card {
+  background-color: var(--color-glass);
+  border: 1px solid var(--color-glass-line);
+  border-radius: 24px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.field {
+  height: 48px;
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--color-glass-line);
+  /* Same sapphire glass. No blur of its own: fields sit on an already-frosted card. */
+  background-color: var(--color-glass);
+  padding: 0 16px;
+  font-size: 15px;
+  color: var(--color-ink);
+  transition: border-color 150ms ease;
+}
+.field::placeholder {
+  color: var(--color-muted);
+  opacity: 0.75;
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-peri);
+}
+
+/* ---------- Pressables ---------- */
+.press {
+  transition:
+    transform 150ms var(--ease-out-expo),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+.press:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+/* Primary action: a refined translucent glass pill that warms toward gold on hover. */
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background-color: rgb(255 255 255 / 0.1);
+  color: var(--color-starlight);
+  font-size: 15px;
+  font-weight: 500;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.btn-gold:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--color-glass-line);
+  color: var(--color-ink);
+  font-size: 14px;
+}
+.btn-quiet:disabled {
+  cursor: not-allowed;
+  color: var(--color-muted);
+  opacity: 0.6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold:not(:disabled):hover {
+    background-color: rgb(244 201 107 / 0.2);
+    border-color: rgb(244 201 107 / 0.6);
+  }
+  .btn-quiet:not(:disabled):hover {
+    border-color: rgb(243 237 226 / 0.3);
+    background-color: rgb(243 237 226 / 0.03);
+  }
+}
+}
+
+/* ---------- Twinkle & halo ---------- */
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: var(--lo, 0.25);
+  }
+  50% {
+    opacity: var(--hi, 0.7);
+  }
+}
+.twinkle {
+  animation: twinkle var(--dur, 6s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes halo {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.12);
+  }
+}
+.halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: halo 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.breathe {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press:not(:disabled):active {
+    transform: none;
+  }
+  .twinkle,
+  .breathe {
+    animation: none;
+  }
+  .halo {
+    animation: none;
+    opacity: 0.6;
+  }
+}
