@@ -24,7 +24,7 @@ export function SoundToggle() {
           setEffectsEnabled(!prefs.effects);
         }}
         aria-pressed={prefs.effects}
-        aria-label={prefs.effects ? "Mute sound effects" : "Turn sound effects on"}
+        aria-label="Sound effects"
         title={prefs.effects ? "Sound on" : "Sound off"}
         className="press flex size-9 items-center justify-center rounded-full text-muted hover:text-ink aria-pressed:text-ink"
       >
@@ -37,7 +37,7 @@ export function SoundToggle() {
           setAmbienceEnabled(!prefs.ambience);
         }}
         aria-pressed={prefs.ambience}
-        aria-label={prefs.ambience ? "Turn night ambience off" : "Turn night ambience on"}
+        aria-label="Night ambience"
         title={prefs.ambience ? "Night ambience on" : "Night ambience off"}
         className={`press flex size-9 items-center justify-center rounded-full ${
           prefs.ambience ? "text-ink" : "text-muted opacity-60"
