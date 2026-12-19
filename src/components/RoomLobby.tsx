@@ -17,12 +17,12 @@ export function RoomLobby({ game, room }: { game: GameApi; room: Room }) {
       </h2>
       <p className="mt-3 text-[15px] leading-relaxed text-muted">
         {isKeeper
-          ? "Send this code to the person you're playing with."
+          ? "Send this code or link to the person you're playing with."
           : `${room.keeper?.name ?? "Your partner"} will open the studio and start drawing.`}
       </p>
 
       <div className="mt-8">
-        <RoomCode code={room.code} />
+        <RoomCode code={room.code} withLink />
       </div>
 
       <ul className="mt-8 space-y-3">

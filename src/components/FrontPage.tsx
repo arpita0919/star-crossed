@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { GameApi } from "@/hooks/use-game";
 import { StarMark } from "./star-mark";
 
@@ -14,6 +14,20 @@ export function FrontPage({ game }: { game: GameApi }) {
   const [code, setCode] = useState("");
   const [sameDevice, setSameDevice] = useState(false);
   const ids = { name: useId(), partner: useId(), code: useId(), toggle: useId(), error: useId() };
+  const nameRef = useRef<HTMLInputElement>(null);
+
+  // An invite link (/?join=ABCD) fills in the code, so the partner only adds their name.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const invited = (url.searchParams.get("join") ?? "").toUpperCase().replace(/[^A-Z]/g, "");
+    if (invited.length !== 4) return;
+    url.searchParams.delete("join");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    queueMicrotask(() => {
+      setCode(invited);
+      nameRef.current?.focus();
+    });
+  }, []);
 
   const busy = game.pending !== null;
   const offline = !game.online;
@@ -63,6 +77,7 @@ export function FrontPage({ game }: { game: GameApi }) {
           </label>
           <input
             id={ids.name}
+            ref={nameRef}
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={24}
