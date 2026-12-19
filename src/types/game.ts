@@ -79,6 +79,17 @@ export interface GuessEvent {
   points: number;
 }
 
+/** A finished round, kept for the rest of the room's life. */
+export interface RoundRecord {
+  round: number;
+  title: string;
+  keeper: string;
+  gazer: string;
+  score: number;
+  firstTry: number;
+  stars: number;
+}
+
 export interface Room {
   code: string;
   phase: GamePhase;
@@ -99,6 +110,8 @@ export interface Room {
   results: QuestionResult[];
   lastGuess: GuessEvent | null;
   progress: SetupProgress;
+  /** Every finished round in this room, oldest first. Optional for rooms saved before it existed. */
+  history?: RoundRecord[];
   createdAt: number;
 }
 

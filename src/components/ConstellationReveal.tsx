@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { GameApi } from "@/hooks/use-game";
 import { downloadKeepsake } from "@/lib/keepsake";
 import type { Room } from "@/types/game";
+import { RoundHistory } from "./RoundHistory";
 import { SkyCanvas } from "./SkyCanvas";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -126,6 +127,12 @@ export function ConstellationReveal({ game, room }: { game: GameApi; room: Room 
           </motion.div>
         </section>
       </div>
+
+      {(room.history?.length ?? 0) > 1 ? (
+        <motion.section {...rise(0.85)} className="card mt-6 p-8" aria-labelledby="history-title">
+          <RoundHistory history={room.history ?? []} current={room.round} />
+        </motion.section>
+      ) : null}
 
       <motion.section {...rise(0.9)} className="card mt-6 p-8" aria-labelledby="recap-title">
         <h3 id="recap-title" className="font-display text-[28px] text-ink">
