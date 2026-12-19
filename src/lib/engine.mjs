@@ -83,6 +83,22 @@ function freshRound(room) {
   room.progress = { difficulty: room.difficulty, plotted: 0, written: 0, titled: false };
 }
 
+/** Log a finished round so the reveal can show every picture played in this room. */
+function recordRound(room) {
+  const history = Array.isArray(room.history) ? room.history : [];
+  if (history.some((h) => h.round === room.round)) return;
+  history.push({
+    round: room.round,
+    title: room.shapeTitle,
+    keeper: room.keeper?.name ?? "Star Keeper",
+    gazer: room.gazer?.name ?? "Stargazer",
+    score: room.score,
+    firstTry: room.results.filter((r) => r.firstTry).length,
+    stars: room.dots.length,
+  });
+  room.history = history;
+}
+
 /**
  * @param {Store} store
  * @param {{ newToken: () => string }} deps
@@ -124,6 +140,7 @@ export function createEngine(store, { newToken }) {
         results: [],
         lastGuess: null,
         progress: { difficulty: "easy", plotted: 0, written: 0, titled: false },
+        history: [],
         createdAt: Date.now(),
       };
       const token = newToken();
@@ -297,7 +314,10 @@ export function createEngine(store, { newToken }) {
         result.firstTry = firstTry;
         room.score += points;
         room.connected += 1;
-        if (room.connected >= room.questions.length) room.phase = "reveal";
+        if (room.connected >= room.questions.length) {
+          room.phase = "reveal";
+          recordRound(room);
+        }
       } else {
         if (result.misses.includes(choice)) return fail("You've already tried that one.");
         result.attempts += 1;
